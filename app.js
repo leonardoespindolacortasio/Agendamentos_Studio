@@ -1,7 +1,7 @@
 // Substitua pela URL da implantação do Google Apps Script (Web App)
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFYlUYrMBLWiMvI8zNe1XK5iHH-chdpAx9tkkbJ0o5ENFjOdG1SqQ4KgQ7CeETWDgP/exec';
 // Opcional: número do studio (com DDI 55) para o botão de comprovante no WhatsApp
-const STUDIO_WHATSAPP = '24988283982';
+const STUDIO_WHATSAPP = '5524988283982';
 
 const state = {
   services: [],
@@ -51,6 +51,12 @@ function formatBRL(value) {
 
 function formatFromBRL(value) {
   return `A partir de ${formatBRL(value)}`;
+}
+
+function formatBrDate(ymd) {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '';
+  const [y, m, d] = ymd.split('-');
+  return `${d}/${m}/${y}`;
 }
 
 function normalizeText(text) {
@@ -230,7 +236,7 @@ function renderSummary(targetEl) {
   const parts = [
     `<strong>${s.nome}</strong> (${s.duracaoMin} min) — <strong>${formatFromBRL(s.precoAtual)}</strong>`
   ];
-  if (state.selectedDate) parts.push(`Data: <strong>${state.selectedDate}</strong>`);
+  if (state.selectedDate) parts.push(`Data: <strong>${formatBrDate(state.selectedDate)}</strong>`);
   if (state.selectedSlot) parts.push(`Horário: <strong>${state.selectedSlot}</strong>`);
   targetEl.innerHTML = parts.join(' • ');
 }
@@ -498,17 +504,19 @@ els.bookingForm.addEventListener('submit', async (e) => {
       nome: payload.nome
     };
 
+    const dataExibicao = formatBrDate(data.resumo.data);
+
     els.confirmationBox.innerHTML = `
       <div><strong>Protocolo:</strong> ${data.protocolo}</div>
       <div><strong>Cliente:</strong> ${payload.nome}</div>
       <div><strong>Procedimento:</strong> ${data.resumo.procedimento}</div>
-      <div><strong>Data e horário:</strong> ${data.resumo.data} às ${data.resumo.horario}</div>
+      <div><strong>Data e horário:</strong> ${dataExibicao} às ${data.resumo.horario}</div>
       <div><strong>Valor:</strong> ${formatFromBRL(data.resumo.valor)}</div>
     `;
 
     if (STUDIO_WHATSAPP) {
       const msg = encodeURIComponent(
-        `Olá! Confirmei meu agendamento (${data.protocolo}): ${data.resumo.procedimento} em ${data.resumo.data} às ${data.resumo.horario}. Nome: ${payload.nome}.`
+        `Olá! Confirmei meu agendamento (${data.protocolo}): ${data.resumo.procedimento} em ${dataExibicao} às ${data.resumo.horario}. Nome: ${payload.nome}.`
       );
       els.whatsappBtn.href = `https://wa.me/${STUDIO_WHATSAPP}?text=${msg}`;
       els.whatsappBtn.classList.remove('hidden');
