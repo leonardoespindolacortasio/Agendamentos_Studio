@@ -4,14 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Agendamento — Rafaela Lopes Studio</title>
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
   <div class="bg-watermark" aria-hidden="true"></div>
 
   <main class="container">
     <header class="header">
-      <img src="./logo.png" alt="Logo Rafaela Lopes Studio" class="logo" onerror="this.style.display='none'" />
+      <div class="header-top">
+        <div class="header-welcome">
+          <img
+            src="./Rafaela%20Lopes.png"
+            alt="Rafaela Lopes"
+            class="header-photo"
+            onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='./Rafaela%20Lopes.jpg'; } else { this.style.display='none'; }"
+          />
+          <p class="welcome-text">
+            Seja bem vindo(a) ao<br />
+            <strong>Studio Rafaela Lopes</strong>
+          </p>
+        </div>
+
+        <img
+          src="./Logo%20Rafaela%20Lopes-preto.png"
+          alt="Logo Rafaela Lopes"
+          class="header-logo"
+          onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='./logo.png'; } else { this.style.display='none'; }"
+        />
+      </div>
+
       <p class="eyebrow">Agendamento Online</p>
       <h1>Escolha seu procedimento</h1>
       <p class="subtitle">Consulte valores, horários disponíveis e confirme seu atendimento.</p>
@@ -143,6 +164,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

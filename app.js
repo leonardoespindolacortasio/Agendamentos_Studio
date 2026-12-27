@@ -1,7 +1,7 @@
 // Substitua pela URL da implantação do Google Apps Script (Web App)
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFYlUYrMBLWiMvI8zNe1XK5iHH-chdpAx9tkkbJ0o5ENFjOdG1SqQ4KgQ7CeETWDgP/exec';
 // Opcional: número do studio (com DDI 55) para o botão de comprovante no WhatsApp
-const STUDIO_WHATSAPP = '5524988283982';
+const STUDIO_WHATSAPP = '24988283982';
 
 const state = {
   services: [],
@@ -151,7 +151,7 @@ function getScheduleForDate(ymd) {
   const holiday = getHolidayName(ymd);
   if (holiday) return { open: false, reason: `Feriado: ${holiday}` };
 
-  const day = parseYmd(ymd).getDay(); // 0=Dom, 1=Seg, 2=Ter ... 6=Sab
+  const day = parseYmd(ymd).getDay();
   if (day === 0 || day === 1) {
     return { open: false, reason: 'O studio não funciona aos domingos e segundas.' };
   }
