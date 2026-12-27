@@ -259,26 +259,134 @@ h2 {
   color: var(--muted);
 }
 
-.slots-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+/* Seletor semanal de Horário */
+.week-picker {
+  padding: 8px 0 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
 }
 
-.slot-btn {
-  padding: 10px;
+.week-month {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14px;
+  text-transform: capitalize;
+}
+
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.week-nav {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  width: 30px;
+  height: 44px;
+  cursor: pointer;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.week-nav:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+}
+
+.week-nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.day-card {
+  border: 1.5px solid transparent;
+  background: #f3ecee;
   border-radius: 10px;
+  padding: 10px 4px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.day-card:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.day-card.is-selected {
+  background: #f6e7c8;
+  border-color: #d8c28a;
+  font-weight: 700;
+}
+
+.day-card.is-closed,
+.day-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.day-weekday {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.day-number {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.slots-section {
+  text-align: center;
+}
+
+.slots-title {
+  margin: 0 0 14px;
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.slots-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.slots-pills .slot-btn {
+  min-width: 82px;
+  padding: 10px 16px;
+  border-radius: 999px;
   border: 1.5px solid var(--border);
-  background: #fff;
+  background: #f3ecee;
   color: var(--text);
   font-weight: 600;
   cursor: pointer;
 }
 
-.slot-btn.is-selected {
+.slots-pills .slot-btn.is-selected {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: #ffffff;
 }
 
 .checkbox-row {

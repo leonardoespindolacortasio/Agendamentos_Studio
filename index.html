@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Agendamento — Rafaela Lopes Studio</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=3" />
 </head>
 <body>
   <div class="bg-watermark" aria-hidden="true"></div>
@@ -19,7 +19,7 @@
 
     <nav class="steps" aria-label="Etapas do agendamento">
       <div class="step is-active" data-step-indicator="1"><span>1</span> Procedimento</div>
-      <div class="step" data-step-indicator="2"><span>2</span> Data e Hora</div>
+      <div class="step" data-step-indicator="2"><span>2</span> Horário</div>
       <div class="step" data-step-indicator="3"><span>3</span> Confirmação</div>
     </nav>
 
@@ -42,26 +42,34 @@
       </div>
       <div class="actions">
         <button id="toStep2Btn" type="button" class="btn btn-primary" disabled>
-          Escolher data e horário
+          Escolher horário
         </button>
       </div>
     </section>
 
-    <!-- Etapa 2: Data e Horário -->
+    <!-- Etapa 2: Horário -->
     <section id="step2" class="card hidden">
       <div class="card-top">
-        <h2>2. Data e horários disponíveis</h2>
+        <h2>2. Horário</h2>
         <button id="backToStep1Btn" type="button" class="btn btn-ghost">Trocar serviço</button>
       </div>
 
       <div id="selectedSummaryStep2" class="summary-bar"></div>
 
-      <label for="dateInput" class="label">Data do atendimento</label>
-      <input id="dateInput" type="date" class="input" />
+      <div class="week-picker">
+        <div id="weekMonthLabel" class="week-month"></div>
+        <div class="week-row">
+          <button id="prevWeekBtn" type="button" class="week-nav" aria-label="Semana anterior">&lsaquo;</button>
+          <div id="weekDays" class="week-days"></div>
+          <button id="nextWeekBtn" type="button" class="week-nav" aria-label="Próxima semana">&rsaquo;</button>
+        </div>
+      </div>
 
-      <p class="label">Horários livres</p>
-      <div id="slotsGrid" class="slots-grid">
-        <p class="muted">Selecione uma data para ver os horários.</p>
+      <div class="slots-section">
+        <p class="slots-title">Selecione o horário de início</p>
+        <div id="slotsGrid" class="slots-pills">
+          <p class="muted">Selecione um dia para ver os horários.</p>
+        </div>
       </div>
 
       <div class="actions">
@@ -135,6 +143,6 @@
     </section>
   </main>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
