@@ -17,6 +17,7 @@ const els = {
   step2: document.getElementById('step2'),
   step3: document.getElementById('step3'),
   stepDone: document.getElementById('stepDone'),
+  serviceSearch: document.getElementById('serviceSearch'),
   servicesList: document.getElementById('servicesList'),
   toStep2Btn: document.getElementById('toStep2Btn'),
   backToStep1Btn: document.getElementById('backToStep1Btn'),
@@ -42,6 +43,17 @@ function formatBRL(value) {
     style: 'currency',
     currency: 'BRL'
   });
+}
+
+function formatFromBRL(value) {
+  return `A partir de ${formatBRL(value)}`;
+}
+
+function normalizeText(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 function onlyDigits(value) {
@@ -99,16 +111,90 @@ function setStep(stepNumber) {
     const n = Number(el.getAttribute('data-step-indicator'));
     el.classList.toggle('is-active', n === stepNumber || (stepNumber === 4 && n === 3));
   });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToStep2() {
+  if (!state.selectedService) return;
+  renderSummary(els.selectedSummaryStep2);
+  const today = new Date().toISOString().slice(0, 10);
+  els.dateInput.min = today;
+  if (!state.selectedDate || state.selectedDate < today) {
+    state.selectedDate = today;
+    els.dateInput.value = today;
+  }
+  setStep(2);
+  loadSlotsForDate(state.selectedDate);
 }
 
 function renderSummary(targetEl) {
   const s = state.selectedService;
   const parts = [
-    `<strong>${s.nome}</strong> (${s.duracaoMin} min) — <strong>${formatBRL(s.precoAtual)}</strong>`
+    `<strong>${s.nome}</strong> (${s.duracaoMin} min) — <strong>${formatFromBRL(s.precoAtual)}</strong>`
   ];
   if (state.selectedDate) parts.push(`Data: <strong>${state.selectedDate}</strong>`);
   if (state.selectedSlot) parts.push(`Horário: <strong>${state.selectedSlot}</strong>`);
   targetEl.innerHTML = parts.join(' • ');
+}
+
+function renderServices(filterText = '') {
+  const query = normalizeText(filterText.trim());
+  const filtered = state.services.filter(srv =>
+    normalizeText(srv.nome).includes(query)
+  );
+
+  if (!filtered.length) {
+    els.servicesList.innerHTML = '<p class="muted">Nenhum procedimento encontrado para essa pesquisa.</p>';
+    return;
+  }
+
+  els.servicesList.innerHTML = '';
+  filtered.forEach(srv => {
+    const isSelected = Boolean(state.selectedService && state.selectedService.id === srv.id);
+
+    const card = document.createElement('div');
+    card.className = 'service-item';
+    if (isSelected) card.classList.add('is-selected');
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+
+    card.innerHTML = `
+      <div class="service-info">
+        <span class="service-name">${srv.nome}</span>
+        <span class="service-meta">Duração estimada: ${srv.duracaoMin} min</span>
+      </div>
+      <div class="service-right">
+        <span class="service-price">${formatFromBRL(srv.precoAtual)}</span>
+        ${isSelected ? '<button type="button" class="service-confirm-btn">Confirmar →</button>' : ''}
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      state.selectedService = srv;
+      state.selectedSlot = '';
+      els.toStep3Btn.disabled = true;
+      els.toStep2Btn.disabled = false;
+      renderServices(els.serviceSearch ? els.serviceSearch.value : '');
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+
+    const confirmBtn = card.querySelector('.service-confirm-btn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToStep2();
+      });
+    }
+
+    els.servicesList.appendChild(card);
+  });
 }
 
 async function loadServices() {
@@ -123,28 +209,7 @@ async function loadServices() {
       return;
     }
 
-    els.servicesList.innerHTML = '';
-    state.services.forEach(srv => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'service-item';
-      btn.innerHTML = `
-        <div>
-          <span class="service-name">${srv.nome}</span>
-          <span class="service-meta">Duração estimada: ${srv.duracaoMin} min</span>
-        </div>
-        <span class="service-price">${formatBRL(srv.precoAtual)}</span>
-      `;
-      btn.addEventListener('click', () => {
-        state.selectedService = srv;
-        state.selectedSlot = '';
-        els.toStep3Btn.disabled = true;
-        document.querySelectorAll('.service-item').forEach(b => b.classList.remove('is-selected'));
-        btn.classList.add('is-selected');
-        els.toStep2Btn.disabled = false;
-      });
-      els.servicesList.appendChild(btn);
-    });
+    renderServices(els.serviceSearch ? els.serviceSearch.value : '');
   } catch (err) {
     showAlert('Não foi possível carregar os procedimentos agora.');
   }
@@ -186,19 +251,13 @@ async function loadSlotsForDate(dateStr) {
   }
 }
 
-els.toStep2Btn.addEventListener('click', () => {
-  if (!state.selectedService) return;
-  renderSummary(els.selectedSummaryStep2);
-  const today = new Date().toISOString().slice(0, 10);
-  els.dateInput.min = today;
-  if (!state.selectedDate || state.selectedDate < today) {
-    state.selectedDate = today;
-    els.dateInput.value = today;
-  }
-  setStep(2);
-  loadSlotsForDate(state.selectedDate);
-});
+if (els.serviceSearch) {
+  els.serviceSearch.addEventListener('input', () => {
+    renderServices(els.serviceSearch.value);
+  });
+}
 
+els.toStep2Btn.addEventListener('click', goToStep2);
 els.backToStep1Btn.addEventListener('click', () => setStep(1));
 
 els.dateInput.addEventListener('change', () => {
@@ -246,7 +305,6 @@ els.bookingForm.addEventListener('submit', async (e) => {
       consentimentoLgpd: true
     };
 
-    // text/plain evita preflight CORS desnecessário no Apps Script mantendo JSON no postData.contents
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -275,7 +333,7 @@ els.bookingForm.addEventListener('submit', async (e) => {
       <div><strong>Cliente:</strong> ${payload.nome}</div>
       <div><strong>Procedimento:</strong> ${data.resumo.procedimento}</div>
       <div><strong>Data e horário:</strong> ${data.resumo.data} às ${data.resumo.horario}</div>
-      <div><strong>Valor:</strong> ${formatBRL(data.resumo.valor)}</div>
+      <div><strong>Valor:</strong> ${formatFromBRL(data.resumo.valor)}</div>
     `;
 
     if (STUDIO_WHATSAPP) {
@@ -300,6 +358,7 @@ els.bookingForm.addEventListener('submit', async (e) => {
 els.newBookingBtn.addEventListener('click', () => {
   state.selectedSlot = '';
   els.bookingForm.reset();
+  if (els.serviceSearch) els.serviceSearch.value = '';
   syncSubmitButton();
   setStep(1);
   loadServices();
